@@ -80,11 +80,24 @@
   }
 
   async function loadRecords() {
-    $("recordsContainer").innerHTML = '<div class="loading-state">Đang tải nội dung...</div>';
-    const { data, error } = await supabase.from("records").select("*").order("created_at", { ascending: false });
-    if (error) { showToast("Không tải được dữ liệu: " + error.message, true); $("recordsContainer").innerHTML = ""; return; }
-    records = data || []; renderRecords();
+  $("recordsContainer").innerHTML = '<div class="loading-state">Đang tải nội dung...</div>';
+  try {
+    const { data, error } = await supabase
+      .from("records")
+      .select("*")
+      .order("created_at", { ascending: false });
+    if (error) {
+      showToast("Không tải được dữ liệu: " + error.message, true);
+      $("recordsContainer").innerHTML = "";
+      return;
+    }
+    records = data || [];
+    renderRecords();
+  } catch (err) {
+    showToast("Lỗi kết nối khi tải dữ liệu: " + err.message, true);
+    $("recordsContainer").innerHTML = "";
   }
+}
 
   async function getFileUrl(path) {
     const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(path, 60 * 60);
