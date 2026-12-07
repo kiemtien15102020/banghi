@@ -40,43 +40,6 @@
     return "FILE";
   };
 
-  async function copyText(text) {
-    const value = String(text ?? "");
-    if (!value) {
-      showToast("Không có nội dung văn bản để sao chép.", true);
-      return false;
-    }
-    try {
-      if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(value);
-        showToast("Đã sao chép nội dung.");
-        return true;
-      }
-    } catch {
-      // Fallback sang execCommand bên dưới
-    }
-    const textarea = document.createElement("textarea");
-    textarea.value = value;
-    textarea.setAttribute("readonly", "");
-    textarea.style.position = "fixed";
-    textarea.style.opacity = "0";
-    document.body.appendChild(textarea);
-    textarea.select();
-    try {
-      const ok = document.execCommand("copy");
-      if (ok) {
-        showToast("Đã sao chép nội dung.");
-        return true;
-      }
-      throw new Error("Không thể sao chép");
-    } catch {
-      showToast("Sao chép thất bại.", true);
-      return false;
-    } finally {
-      document.body.removeChild(textarea);
-    }
-  }
-
   function openAddModal() {
     $("recordForm").reset();
     selectedFile = null;
@@ -187,15 +150,11 @@
     }
     container.innerHTML = filtered.map(r => {
       const title = escapeHtml(r.title || (r.file_name ? r.file_name : "Nội dung chưa đặt tên"));
-      const rawContent = String(r.content || "");
-      const snippet = escapeHtml(rawContent.trim().slice(0, 130));
+      const snippet = escapeHtml(String(r.content || "").trim().slice(0, 130));
       const isImage = isImageType(r.file_type);
       const preview = isImage
         ? `<div class="record-preview image-preview" data-preview-id="${escapeHtml(r.id)}"><span>Đang tải ảnh...</span></div>`
         : `<div class="record-preview file-preview"><span class="file-icon">${escapeHtml(fileIcon(r.file_type))}</span><span>${r.file_name ? escapeHtml(r.file_name) : "Ghi chú văn bản"}</span></div>`;
-      const copyBtn = rawContent.trim()
-        ? `<button class="text-action" data-action="copy" data-id="${escapeHtml(r.id)}" type="button">Copy</button>`
-        : "";
       return `<article class="record-card" data-record-id="${escapeHtml(r.id)}">
         ${preview}
         <div class="record-content">
@@ -203,10 +162,7 @@
           <h4>${title}</h4>
           ${snippet ? `<p class="record-snippet">${snippet}</p>` : `<p class="record-snippet muted">${r.file_name ? escapeHtml(r.file_name) : "Không có nội dung văn bản"}</p>`}
           <div class="record-actions">
-            <div style="display:flex;gap:10px;align-items:center;">
-              <button class="text-action" data-action="view" data-id="${escapeHtml(r.id)}" type="button">Xem chi tiết ↗</button>
-              ${copyBtn}
-            </div>
+            <button class="text-action" data-action="view" data-id="${escapeHtml(r.id)}" type="button">Xem chi tiết ↗</button>
             <button class="delete-action" data-action="delete" data-id="${escapeHtml(r.id)}" type="button">Xóa</button>
           </div>
         </div>
@@ -281,33 +237,13 @@
     if (record.content) {
       const section = document.createElement("div");
       section.className = "detail-text";
-
-      const headerRow = document.createElement("div");
-      headerRow.style.display = "flex";
-      headerRow.style.justifyContent = "space-between";
-      headerRow.style.alignItems = "center";
-      headerRow.style.gap = "8px";
-      headerRow.style.marginBottom = "6px";
-
       const label = document.createElement("p");
       label.className = "eyebrow";
-      label.style.margin = "0";
       label.textContent = "NỘI DUNG VĂN BẢN";
-
-      const copyButton = document.createElement("button");
-      copyButton.type = "button";
-      copyButton.className = "text-action";
-      copyButton.textContent = "Sao chép nội dung";
-      copyButton.addEventListener("click", () => copyText(record.content));
-
-      headerRow.append(label, copyButton);
-
       const text = document.createElement("p");
       text.className = "detail-copy";
-      text.style.margin = "0";
       text.textContent = record.content;
-
-      section.append(headerRow, text);
+      section.append(label, text);
       body.append(section);
     }
     if (record.file_path) {
@@ -403,14 +339,9 @@
     if (!button) return;
     const id = button.dataset.id;
     if (button.dataset.action === "view") showDetail(id);
-    if (button.dataset.action === "copy") {
-      const record = records.find(r => String(r.id) === String(id));
-      copyText(record?.content || "");
-    }
     if (button.dataset.action === "delete") deleteRecord(id);
   });
   $("closeDetail").addEventListener("click", () => $("detailModal").classList.add("hidden"));
   $("detailModal").addEventListener("click", e => { if (e.target.dataset.detailClose) $("detailModal").classList.add("hidden"); });
   init();
 })();
-```[cite: 2, 11]
