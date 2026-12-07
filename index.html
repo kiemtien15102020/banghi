@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f6f7fb">
+  <title>Kho lưu trữ cá nhân</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div id="toast" class="toast" role="status"></div>
+
+  <main id="loginView" class="login-screen">
+    <section class="login-card">
+      <div class="brand-mark">✦</div>
+      <p class="eyebrow">PERSONAL CLOUD</p>
+      <h1>Kho lưu trữ<br><span>của bạn.</span></h1>
+      <p class="muted login-copy">Lưu giữ hình ảnh, tài liệu và những ghi chú quan trọng trong một không gian riêng tư.</p>
+      <button id="googleLogin" class="google-button" type="button">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11c-.5 2.5-1.9 4.6-4.1 6v5h6.6c3.9-3.6 6.1-8.7 6.1-14.7z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.6-5c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.2C9.2 39.5 16 44 24 44z"/><path fill="#4A90E2" d="M12.6 27.8a12 12 0 0 1 0-7.6V15H5.8a20 20 0 0 0 0 18z"/><path fill="#EA4335" d="M24 11.8c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 5.8 29.5 4 24 4 16 4 9.2 8.5 5.8 15l6.8 5.2c1.6-4.8 6.1-8.4 11.4-8.4z"/></svg>
+        Tiếp tục với Google
+      </button>
+      <p class="tiny muted">Dữ liệu của bạn được phân tách theo tài khoản đăng nhập.</p>
+      <p id="configWarning" class="config-warning hidden">Bạn cần điền Supabase URL và anon key trong file config.js trước khi sử dụng.</p>
+    </section>
+  </main>
+
+  <div id="appView" class="app-shell hidden">
+    <aside class="sidebar">
+      <a class="brand" href="#"><span class="brand-icon">✦</span><span>MySpace</span></a>
+      <div class="side-label">KHÔNG GIAN CỦA BẠN</div>
+      <button class="nav-item active" type="button"><span>▦</span> Tất cả nội dung</button>
+      <div class="sidebar-note"><span class="note-icon">🔒</span><div><b>Không gian riêng tư</b><small>Chỉ bạn có thể xem dữ liệu của mình.</small></div></div>
+      <div class="sidebar-bottom">
+        <div class="profile-row"><img id="userAvatar" src="" alt=""><div class="profile-text"><b id="userName">Người dùng</b><small id="userEmail"></small></div></div>
+        <button id="logoutButton" class="logout-button" type="button">Đăng xuất ↗</button>
+      </div>
+    </aside>
+
+    <section class="main-area">
+      <header class="topbar">
+        <div><p class="eyebrow">THƯ VIỆN CÁ NHÂN</p><h2>Không gian của tôi</h2></div>
+        <button id="topAddButton" class="primary-button" type="button"><span>＋</span> Thêm nội dung</button>
+      </header>
+
+      <section class="welcome-panel">
+        <div><p class="welcome-kicker">MỌI THỨ QUAN TRỌNG, Ở CÙNG MỘT NƠI</p><h3>Lưu lại điều bạn muốn<br>giữ thật lâu.</h3><p>Ảnh, tài liệu và ghi chú — được sắp xếp gọn gàng.</p></div>
+        <div class="welcome-art" aria-hidden="true"><div class="art-card art-one">▧</div><div class="art-card art-two">Aa</div><div class="art-card art-three">↗</div><div class="art-orbit"></div></div>
+      </section>
+
+      <section class="library-section">
+        <div class="section-heading"><div><h3>Nội dung đã lưu</h3><p id="recordCount" class="muted">Đang tải dữ liệu...</p></div>
+          <div class="toolbar">
+            <label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Tìm theo tiêu đề..."></label>
+            <div class="view-toggle"><button id="gridView" class="view-button selected" title="Dạng lưới" type="button">▦</button><button id="listView" class="view-button" title="Dạng danh sách" type="button">☰</button></div>
+          </div>
+        </div>
+        <div id="recordsContainer" class="records-grid"></div>
+        <div id="emptyState" class="empty-state hidden"><div class="empty-icon">✧</div><h3>Chưa có nội dung nào</h3><p>Bắt đầu bằng cách tải lên ảnh, file hoặc lưu một ghi chú.</p><button id="emptyAddButton" class="primary-button" type="button">＋ Thêm nội dung đầu tiên</button></div>
+      </section>
+    </section>
+  </div>
+
+  <div id="recordModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-backdrop" data-close="true"></div>
+    <section class="modal-card">
+      <div class="modal-heading"><div><p class="eyebrow">THÊM VÀO THƯ VIỆN</p><h2 id="modalTitle">Tạo nội dung mới</h2></div><button id="closeModal" class="icon-button" type="button" aria-label="Đóng">×</button></div>
+      <form id="recordForm">
+        <label class="field-label" for="titleInput">Tiêu đề <span class="optional">Không bắt buộc</span></label>
+        <input id="titleInput" class="text-input" type="text" maxlength="180" placeholder="Ví dụ: Ý tưởng, hình ảnh chuyến đi...">
+        <label class="field-label" for="contentInput">Nội dung văn bản <span class="optional">Không bắt buộc</span></label>
+        <textarea id="contentInput" class="text-input textarea" rows="5" placeholder="Dán hoặc nhập nội dung của bạn tại đây..."></textarea>
+        <label class="field-label">Ảnh hoặc tệp đính kèm <span class="optional">Không bắt buộc</span></label>
+        <label id="dropZone" class="drop-zone" for="fileInput"><span class="upload-symbol">↑</span><b>Chọn tệp để tải lên</b><span>Kéo thả tệp vào đây hoặc nhấn để chọn</span><small id="fileHint">Giữ nguyên tệp gốc, không nén ảnh.</small><input id="fileInput" type="file" hidden></label>
+        <div id="selectedFile" class="selected-file hidden"><span>📎</span><span id="selectedFileName"></span><button id="removeFile" type="button" aria-label="Bỏ tệp">×</button></div>
+        <div class="modal-actions"><button id="cancelModal" class="secondary-button" type="button">Hủy</button><button id="saveButton" class="primary-button" type="submit">Lưu nội dung</button></div>
+      </form>
+    </section>
+  </div>
+
+  <div id="detailModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal-backdrop" data-detail-close="true"></div>
+    <section class="modal-card detail-card"><div class="modal-heading"><div><p class="eyebrow">CHI TIẾT</p><h2 id="detailTitle">Nội dung</h2></div><button id="closeDetail" class="icon-button" type="button" aria-label="Đóng">×</button></div><div id="detailBody"></div></section>
+  </div>
+</body>
+</html>
