@@ -23,7 +23,10 @@
     return `${(bytes / Math.pow(1024, i)).toFixed(i ? 1 : 0)} ${units[i]}`;
   };
   const formatDate = (value) => new Date(value).toLocaleString("vi-VN", {dateStyle:"medium", timeStyle:"short"});
-  const fileIcon = (type = "") => type.startsWith("image/") ? "▧" : type.includes("pdf") ? "PDF" : "FILE";
+  const fileIcon = (type) => {
+  const safeType = type || "";
+  return safeType.startsWith("image/") ? "▧" : safeType.includes("pdf") ? "PDF" : "FILE";
+};
 
   function openAddModal() {
     $("recordForm").reset(); selectedFile = null; updateSelectedFile();
