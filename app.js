@@ -413,6 +413,4 @@
   $("detailModal").addEventListener("click", e => { if (e.target.dataset.detailClose) $("detailModal").classList.add("hidden"); });
   init();
 })();
-```[cite: 11]
-
-Bạn lưu file `app.js`, đẩy lên GitHub và nhấn **Ctrl + Shift + R** trên trình duyệt để cập nhật bản mới[cite: 5, 11].
+```[cite: 2, 11]
